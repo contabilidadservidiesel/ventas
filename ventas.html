@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Orden de Venta - IAD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Montserrat:wght@300;600&display=swap');
+
+        :root { --primary: #e63946; --secondary: #457b9d; --success: #2a9d8f; --bg: #f1faee; --accent: #1d3557; --warning: #ffb703; --gold: #b8860b; }
+        
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg); padding: 20px; color: var(--accent); }
+        
+        .company-name {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            font-size: 2.2rem;
+            color: var(--accent);
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            width: 100%;
+            padding-bottom: 10px;
+        }
+        .company-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            letter-spacing: 12px;
+            color: var(--gold);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .card { background: white; max-width: 1100px; margin: 0 auto; padding: 30px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-top: 8px solid var(--accent); }
+        .header { display: flex; justify-content: space-between; margin-bottom: 20px; align-items: flex-end; }
+        
+        h1 { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.4rem; margin: 0; color: var(--primary); letter-spacing: 2px; }
+        
+        input, select, textarea { padding: 8px; border: 1px solid #a8dadc; border-radius: 5px; width: 100%; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.8rem; }
+        th { background: #f8f9fa; padding: 10px; text-align: left; border-bottom: 2px solid #a8dadc; text-transform: uppercase; }
+        td { padding: 8px; border-bottom: 1px solid #f1f1f1; }
+        
+        .total-section { text-align: right; font-size: 1.1rem; line-height: 1.6; margin-top: 20px; }
+        .grand-total { font-size: 1.6rem; color: var(--primary); font-weight: bold; margin-bottom: 10px; }
+        
+        .nota-importante {
+            background: #fff3cd;
+            border-left: 5px solid var(--warning);
+            color: #856404;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+        .nota-importante strong { color: #533f03; text-transform: uppercase; }
+
+        .btn { cursor: pointer; padding: 12px 20px; border-radius: 8px; border: none; font-weight: bold; margin-top: 10px; width: 100%; color: white; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-add { background: var(--secondary); margin-bottom: 10px; }
+        
+        .btn-preview { background: #6c757d; }
+        .btn-pdf { background: var(--primary); }
+        .btn-save { background: var(--success); font-size: 1.1rem; box-shadow: 0 4px 10px rgba(42, 157, 143, 0.2); }
+        .btn-clear { background: #adb5bd; font-size: 0.7rem; width: auto; padding: 5px 10px; margin-top: 20px; }
+        
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 20px; }
+        
+        .admin-box { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px dashed var(--secondary); text-align: left; }
+        .admin-row { display: grid; grid-template-columns: 1.5fr 1fr 0.8fr 0.8fr 0.3fr; gap: 10px; margin-bottom: 8px; align-items: center; }
+        
+        .summary-box { background: var(--accent); color: white; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: right; }
+        .other-desc { margin-top: 5px; display: none; border-color: var(--secondary); margin-bottom: 10px; }
+        .btn-remove { color: var(--primary); cursor: pointer; font-weight: bold; font-size: 1.2rem; text-align: center; border: none; background: none; transition: 0.2s; }
+        .btn-remove:hover { transform: scale(1.2); color: #b91c1c; }
+        .chk-label { font-size: 0.65rem; display: block; line-height: 1; margin-bottom: 3px; font-weight: bold; color: var(--secondary); }
+        
+        .positive { color: #2ecc71 !important; }
+        .negative { color: #e74c3c !important; }
+
+        @media print { 
+            .no-print { display: none !important; } 
+            .card { box-shadow: none; border: none; } 
+            .company-name { font-size: 1.8rem; }
+            .nota-importante { border: 1px solid #ddd; background: #fafafa; }
+        }
+    </style>
+</head>
+<body oninput="saveData()">
+
+<div class="card">
+    <div class="company-name">International Alvarez and Drinks</div>
+    <div class="company-subtitle">VMC</div>
+
+    <div class="header">
+        <h1>ORDEN DE VENTA</h1>
+        <div style="text-align: right">
+            <label style="font-size: 0.7rem; display: block; text-transform: uppercase; font-weight: bold;">Folio Automático</label>
+            <input type="text" id="n_orden" readonly style="width: 180px; font-weight: bold; background: #eee; text-align: center; color: var(--accent); border: 1px solid #ccc;">
+            <p style="font-size: 0.9rem; margin-top: 5px;">Fecha: <span id="todayDate"></span></p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <div><label style="font-size: 0.8rem; font-weight: bold;">CLIENTE:</label><input type="text" id="cliente" placeholder="Nombre completo"></div>
+        <div><label style="font-size: 0.8rem; font-weight: bold;">EVENTO:</label><input type="text" id="evento" placeholder="Tipo de evento"></div>
+    </div>
+    <div style="margin-top: 10px;">
+        <label style="font-size: 0.8rem; font-weight: bold;">FECHA DEL EVENTO:</label><input type="date" id="fecha_evento" style="width: 200px;">
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sabor</th><th>Caja (24)</th><th>Lata</th><th>Precio U.</th><th>Subtotal</th><th>IEPS</th><th>IVA</th><th>Total</th><th class="no-print"></th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+
+    <button class="btn btn-add no-print" onclick="addRow(); saveData();">+ Añadir Sabor</button>
+
+    <div class="total-section">
+        <div>Subtotal: <span id="finalSub">$0.00</span></div>
+        <div>IEPS (26.5%): <span id="finalIEPS">$0.00</span></div>
+        <div>IVA (16%): <span id="finalIVA">$0.00</span></div>
+        <div class="grand-total">TOTAL VENTA: <span id="grandTotal">$0.00</span></div>
+
+        <div class="admin-box no-print">
+            <strong style="color: var(--secondary); font-size: 0.8rem; text-transform: uppercase;">Gestión de Comisiones</strong>
+            <div id="commissionList" style="margin-top:10px;"></div>
+            <button class="btn" onclick="addCommissionRow(); saveData();" style="background: var(--secondary); width: auto; font-size: 0.7rem; padding: 5px 10px;">+ Añadir Comisión</button>
+        </div>
+
+        <div class="admin-box no-print">
+            <strong style="color: var(--secondary); font-size: 0.8rem; text-transform: uppercase;">Gastos Adicionales</strong>
+            <div id="expenseList" style="margin-top:10px;"></div>
+            <button class="btn" onclick="addExpenseRow(); saveData();" style="background: var(--secondary); width: auto; font-size: 0.7rem; padding: 5px 10px;">+ Añadir Gasto</button>
+        </div>
+
+        <div class="nota-importante">
+            <strong>⚠️ Nota Importante:</strong> Al enviar este formato, deberá enviar también: el boucher de depósito a la cuenta bancaria IAD, las facturas de insumos (hielo, vasos, etc.) y el vale de gastos que sustentará el pago del sueldo así como el INE del trabajador.
+        </div>
+
+        <div class="summary-box no-print">
+            <div>Total Comisiones: <span id="totalComisiones">$0.00</span></div>
+            <div>Total Gastos: <span id="totalGastos">$0.00</span></div>
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 10px 0;">
+            <div style="font-size: 1.4rem; font-weight: bold;">TOTAL DEPOSITO A BANCO: <span id="depositoBanco">$0.00</span></div>
+        </div>
+    </div>
+
+    <div class="actions-grid no-print">
+        <button class="btn btn-preview" onclick="vistaPrevia()">👁️ Vista Previa</button>
+        <button class="btn btn-pdf" onclick="generarPDF()">📄 Generar PDF</button>
+        <button class="btn btn-save" onclick="enviarVenta()">💾 Guardar Venta</button>
+    </div>
+    
+    <center class="no-print">
+        <button class="btn btn-clear" onclick="clearAllData()">🗑️ Limpiar Todo (Nueva Orden)</button>
+    </center>
+</div>
+
+<script>
+    window.onload = function() {
+        document.getElementById('todayDate').innerText = new Date().toLocaleDateString();
+        loadData();
+        updateTotal();
+    };
+
+    function generarFolio() {
+        const now = new Date();
+        const fecha = now.getDate().toString().padStart(2, '0') + (now.getMonth() + 1).toString().padStart(2, '0') + now.getFullYear().toString().slice(-2);
+        const random = Math.floor(1000 + Math.random() * 9999);
+        return `IAD-${fecha}-${random}`;
+    }
+
+    function saveData() {
+        const data = {
+            n_orden: document.getElementById('n_orden').value,
+            cliente: document.getElementById('cliente').value,
+            evento: document.getElementById('evento').value,
+            fecha_evento: document.getElementById('fecha_evento').value,
+            productos: [],
+            comisiones: [],
+            gastos: []
+        };
+
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            data.productos.push({
+                sabor: row.querySelector('.flavor').value,
+                cajas: row.querySelector('.qty-caja').value,
+                latas: row.querySelector('.qty-lata').value,
+                precio: row.querySelector('.price').value
+            });
+        });
+
+        document.querySelectorAll('#commissionList .admin-row').forEach(row => {
+            data.comisiones.push({
+                desc: row.querySelector('.comm-desc').value,
+                pct: row.querySelector('.comm-pct').value
+            });
+        });
+
+        document.querySelectorAll('#expenseList .expense-container').forEach(cont => {
+            data.gastos.push({
+                tipo: cont.querySelector('.exp-type').value,
+                monto: cont.querySelector('.exp-amount').value,
+                fact: cont.querySelector('.exp-fact').checked,
+                nofiscal: cont.querySelector('.exp-nofiscal').checked,
+                desc: cont.querySelector('.other-desc').value
+            });
+        });
+
+        localStorage.setItem('ordenVentaData', JSON.stringify(data));
+    }
+
+    function guardarVentaManual() {
+        saveData();
+        alert("¡Venta guardada exitosamente en el sistema local!");
+    }
+
+    function loadData() {
+        const saved = localStorage.getItem('ordenVentaData');
+        if (!saved) {
+            document.getElementById('n_orden').value = generarFolio();
+            addRow();
+            return;
+        }
+
+        const data = JSON.parse(saved);
+        document.getElementById('n_orden').value = data.n_orden || generarFolio();
+        document.getElementById('cliente').value = data.cliente || "";
+        document.getElementById('evento').value = data.evento || "";
+        document.getElementById('fecha_evento').value = data.fecha_evento || "";
+
+        data.productos.forEach(p => addRow(p));
+        data.comisiones.forEach(c => addCommissionRow(c));
+        data.gastos.forEach(g => addExpenseRow(g));
+        
+        if (data.productos.length === 0) addRow();
+    }
+
+    function clearAllData() {
+        if(confirm("¿Estás seguro de borrar todos los datos para iniciar una nueva orden?")) {
+            localStorage.removeItem('ordenVentaData');
+            location.reload();
+        }
+    }
+
+    function addRow(savedP = null) {
+        const tr = document.getElementById('tableBody').insertRow();
+        tr.innerHTML = `<td><select class="flavor"><option>Jamaica</option><option>Margarita</option><option>Paloma</option></select></td>
+            <td><input type="number" class="qty-caja" value="${savedP ? savedP.cajas : 0}" min="0" oninput="updateTotal()"></td>
+            <td><input type="number" class="qty-lata" value="${savedP ? savedP.latas : 0}" min="0" oninput="updateTotal()"></td>
+            <td><input type="number" class="price" value="${savedP ? savedP.precio : 0}" min="0" step="0.01" oninput="updateTotal()"></td>
+            <td class="row-sub">$0.00</td><td class="row-ieps">$0.00</td><td class="row-iva">$0.00</td><td class="row-total">$0.00</td>
+            <td class="no-print"><button class="btn-remove" onclick="removeElement(this)">×</button></td>`;
+        if(savedP) tr.querySelector('.flavor').value = savedP.sabor;
+    }
+
+    function addCommissionRow(savedC = null) {
+        const div = document.createElement('div');
+        div.className = 'admin-row';
+        div.style.gridTemplateColumns = "1.5fr 1fr 1fr 0.3fr";
+        div.innerHTML = `<input type="text" class="comm-desc" value="${savedC ? savedC.desc : ''}" placeholder="Descripción" oninput="saveData()"><select class="comm-pct" onchange="updateTotal(); saveData()"></select><input type="number" class="comm-amount" value="0" readonly style="background: #eee;"><button class="btn-remove" onclick="removeElement(this)">×</button>`;
+        document.getElementById('commissionList').appendChild(div);
+        
+        const sel = div.querySelector('.comm-pct');
+        fillCommissionSelect(sel);
+        if(savedC) sel.value = savedC.pct;
+    }
+
+    function addExpenseRow(savedG = null) {
+        const div = document.createElement('div');
+        div.className = 'expense-container';
+        div.style.marginBottom = "10px";
+        div.innerHTML = `<div class="admin-row">
+            <select class="exp-type" onchange="toggleOtherDesc(this); saveData()"><option>Hielo</option><option>Sueldo</option><option value="Otros">Otros gastos</option></select>
+            <input type="number" class="exp-amount" value="${savedG ? savedG.monto : ''}" placeholder="Monto $" oninput="updateTotal(); saveData()">
+            <div style="text-align: center;"><label class="chk-label">Factura?</label><input type="checkbox" class="exp-fact" ${savedG?.fact ? 'checked' : ''} onchange="updateTotal(); saveData()"></div>
+            <div style="text-align: center;"><label class="chk-label">No Fiscal?</label><input type="checkbox" class="exp-nofiscal" ${savedG?.nofiscal ? 'checked' : ''} onchange="updateTotal(); saveData()"></div>
+            <button class="btn-remove" onclick="removeElement(this)">×</button></div><input type="text" class="other-desc" value="${savedG ? savedG.desc : ''}" placeholder="Especifique el gasto..." oninput="saveData()">`;
+        document.getElementById('expenseList').appendChild(div);
+        
+        const sel = div.querySelector('.exp-type');
+        if(savedG) {
+            sel.value = savedG.tipo;
+            toggleOtherDesc(sel);
+        }
+    }
+
+    function fillCommissionSelect(selectElement) {
+        selectElement.innerHTML = '<option value="0">0%</option>';
+        for (let i = 1; i <= 30; i++) {
+            let opt = document.createElement('option');
+            opt.value = (i / 100).toFixed(2);
+            opt.innerHTML = i + '%';
+            selectElement.appendChild(opt);
+        }
+    }
+
+    function removeElement(btn) {
+        const parent = btn.closest('.expense-container') || btn.closest('.admin-row') || btn.closest('tr');
+        parent.remove();
+        updateTotal();
+        saveData();
+    }
+
+    function toggleOtherDesc(select) {
+        const parent = select.closest('.expense-container');
+        const descInput = parent.querySelector('.other-desc');
+        descInput.style.display = (select.value === "Otros") ? "block" : "none";
+    }
+
+    function updateTotal() {
+        let ts = 0, ti = 0, tv = 0, totalVenta = 0;
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            let c = parseFloat(row.querySelector('.qty-caja').value) || 0, l = parseFloat(row.querySelector('.qty-lata').value) || 0, p = parseFloat(row.querySelector('.price').value) || 0;
+            let sub = (c * 24 + l) * p, ieps = sub * 0.265, iva = (sub + ieps) * 0.16, tot = sub + ieps + iva;
+            row.querySelector('.row-sub').innerText = '$' + sub.toFixed(2);
+            row.querySelector('.row-ieps').innerText = '$' + ieps.toFixed(2);
+            row.querySelector('.row-iva').innerText = '$' + iva.toFixed(2);
+            row.querySelector('.row-total').innerText = '$' + tot.toFixed(2);
+            ts += sub; ti += ieps; tv += iva; totalVenta += tot;
+        });
+        document.getElementById('finalSub').innerText = '$' + ts.toFixed(2);
+        document.getElementById('finalIEPS').innerText = '$' + ti.toFixed(2);
+        document.getElementById('finalIVA').innerText = '$' + tv.toFixed(2);
+        document.getElementById('grandTotal').innerText = '$' + totalVenta.toFixed(2);
+
+        let totalComm = 0;
+        document.querySelectorAll('.comm-pct').forEach(select => {
+            const row = select.closest('.admin-row');
+            if (row) {
+                let pct = parseFloat(select.value) || 0;
+                let amount = totalVenta * pct;
+                row.querySelector('.comm-amount').value = amount.toFixed(2);
+                totalComm += amount;
+            }
+        });
+        
+        let totalExp = 0;
+        document.querySelectorAll('.exp-amount').forEach(inp => { 
+            let val = parseFloat(inp.value);
+            totalExp += isNaN(val) ? 0 : val;
+        });
+        
+        const depositoFinal = totalVenta - totalComm - totalExp;
+        const depositoElem = document.getElementById('depositoBanco');
+        document.getElementById('totalComisiones').innerText = '$' + totalComm.toFixed(2);
+        document.getElementById('totalGastos').innerText = '$' + totalExp.toFixed(2);
+        depositoElem.innerText = '$' + depositoFinal.toFixed(2);
+
+        if (depositoFinal >= 0) { depositoElem.classList.add('positive'); depositoElem.classList.remove('negative'); } 
+        else { depositoElem.classList.add('negative'); depositoElem.classList.positive = false; }
+    }
+
+    function vistaPrevia() { window.print(); }
+    function generarPDF() { window.print(); }
+function enviarVenta() {
+
+const data = {
+  folio: document.getElementById('n_orden').value,
+  cliente: document.getElementById('cliente').value,
+  evento: document.getElementById('evento').value,
+  fecha: document.getElementById('fecha_evento').value,
+  total: document.getElementById('grandTotal').innerText,
+  comisiones: document.getElementById('totalComisiones').innerText,
+  gastos: document.getElementById('totalGastos').innerText,
+  deposito: document.getElementById('depositoBanco').innerText
+};
+
+fetch("https://script.google.com/macros/s/AKfycbxdFZbHw4wYjgWPVgMEWJmYlhmZVpMhsFmbJHQBKFDqzmp5wTWaOV3RCRT7UwPDOaes3Q/exec",{
+  method:"POST",
+  body: JSON.stringify(data)
+})
+.then(res=>res.text())
+.then(res=>{
+  alert("Venta guardada en la base de datos");
+});
+}
+</script>
+</body>
+</html>
